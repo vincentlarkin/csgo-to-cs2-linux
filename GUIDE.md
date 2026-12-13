@@ -8,7 +8,7 @@ This is the full step-by-step walkthrough. For the short version, see the [READM
 - Python 3 with Pillow. Java 17+ for BSPSource.
 - [BSPSource](https://github.com/ata4/bspsrc), for decompiling the BSP to a VMF. `scripts/bspsrc.sh` runs it on native Java: unzip the Windows release and copy the module folders (`info.ata4.bspsrc.*`, `org.apache.*`, `info.picocli`, ...) into `tools/bspsrc_mods/`, or point `BSPSRC_MODS` at them.
 
-The wrappers assume Steam is in `~/.local/share/Steam`. Set `STEAM=/path/to/Steam` to override.
+The wrappers assume Steam is in `~/.local/share/Steam` and use Proton Experimental. Set `STEAM=/path/to/Steam` or `PROTON=/path/to/proton-dir` to override. They all source `scripts/cs2env.sh`.
 
 ## Pipeline
 
@@ -29,13 +29,14 @@ Workshop Tools  ──▶  publish
    "GameInfo" { "game" "port" "type" "multiplayer_only"
      FileSystem { "SteamAppId" "730" SearchPaths { "Game" "|gameinfo_path|." } } }
    ```
-3. **Import.** `import_map.sh <stage> <addon> <map>_d` runs both passes. By hand, paths are Wine `Z:` paths:
+3. **Import.** `import_map.sh <stage> <addon> <map>_d` runs both passes. By hand, the tools take Windows paths; `winpath` (from `cs2env.sh`) makes them:
    ```
+   . scripts/cs2env.sh
    import.sh -retail -nop4 -nop4sync -logwarnings \
-     -src1gameinfodir 'Z:\home\you\stage\csgo' -src1contentdir 'Z:\home\you\stage\s1content' \
+     -src1gameinfodir "$(winpath ~/stage/csgo)" -src1contentdir "$(winpath ~/stage/s1content)" \
      -s2addon <addon> -game csgo 'maps\<map>_d.vmf'
    ```
-4. **Fix up.** Convert the vmap and its prefabs to text (`dmx.sh -i 'Z:\...\x.vmap' -o 'Z:\...\x.txt' -oe keyvalues2`, and back with `-oe binary`; the wrappers `cd` into the game's bin folder, so always pass full `Z:` paths) and edit them:
+4. **Fix up.** Convert the vmap and its prefabs to text (`dmx.sh -i "$(winpath x.vmap)" -o "$(winpath x.txt)" -oe keyvalues2`, and back with `-oe binary`; the wrappers `cd` into the game's bin folder, so always pass paths through `winpath`) and edit them:
    - add a light probe volume, light_environment and nav seeds (`vmap_add_entity.py`)
    - add buy zones (`vmap_add_buyzone.py`)
    - rebuild displacements (`disp2mesh.py`)
@@ -44,7 +45,7 @@ Workshop Tools  ──▶  publish
 
    See FINDINGS.md for why each is needed.
 
-   Compile single assets (vmat, vtex, vsndevts, the `.js` rules script) with `rc.sh -game csgo -i 'Z:\...\file' -f`.
+   Compile single assets (vmat, vtex, vsndevts, the `.js` rules script) with `rc.sh -game csgo -i "$(winpath file)" -f`.
 5. **Build.** `PRESET=test NOVIS=1 build.sh <addon> <map>` gives a 25-second preview. Use `PRESET=final` for release.
 6. **Test.** `play.sh <addon> <map> custom -netconport 2121`. Then run `buildcubemaps` in the console (or use `cubemaps.sh <addon> <map>`). Don't skip it.
 7. **Screenshot.** `con.py 2 "sv_cheats 1" "noclip" "cl_drawhud 0" "r_drawviewmodel 0"`, then `shoot.sh out.png "x y z" "pitch yaw 0"`.
@@ -54,6 +55,7 @@ Workshop Tools  ──▶  publish
 
 | Script | What it does |
 | --- | --- |
+| `cs2env.sh` | Sourced by the others: Steam and Proton locations, the Proton environment (so the Steam library is always drive `S:`), and `winpath`, which turns a Linux path into the Windows path the tools expect |
 | `import.sh`, `rc.sh`, `dmx.sh` | Run source1import / resourcecompiler / dmxconvert under Proton |
 | `import_map.sh` | Both importer passes for a staged map: the map, then the materials/models listed in its `_refs.txt` |
 | `rc_direct.sh` | resourcecompiler through Proton's `wine` directly, so its log prints in the terminal (`RC=rc_direct.sh build.sh ...`) |

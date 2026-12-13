@@ -10,9 +10,9 @@ case "$PRESET" in
 esac
 res=${LIGHTMAP_RES:-$res} quality=${LIGHTMAP_QUALITY:-$quality}
 vis=-vis; [ "$NOVIS" = 1 ] && vis=
-C="${STEAM:-$HOME/.local/share/Steam}/steamapps/common/Counter-Strike Global Offensive"
-# resourcecompiler is a Windows program: hand it the vmap as a Wine Z: drive path
-V="Z:$(printf '%s' "$C/content/csgo_addons/$1/maps/$2.vmap" | tr / '\\')"
+. "$(dirname "$0")/cs2env.sh"
+# resourcecompiler is a Windows program: hand it the vmap as a Windows path (S:\steamapps\...)
+V=$(winpath "$C/content/csgo_addons/$1/maps/$2.vmap")
 OIDN_DEVICE_CUDA=0 exec "$(dirname "$0")/${RC:-rc.sh}" -threads ${THREADS:-$(nproc)} -fshallow -maxtextureres 256 -dxlevel 110 -unbufferedio -noassert \
   -i "$V" -world -phys $vis -nav -gridnav -nompi -nop4 \
   -bakelighting -lightmapMaxResolution $res -lightmapVRadQuality $quality -lightmapCompressionDisabled 0 -lightmapDisableFiltering 0

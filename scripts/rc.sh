@@ -1,8 +1,5 @@
 #!/bin/bash
-# Run CS2 resourcecompiler under Proton. Usage: rc.sh <args...>
-STEAM=${STEAM:-$HOME/.local/share/Steam}
-C="$STEAM/steamapps/common/Counter-Strike Global Offensive"
-export STEAM_COMPAT_DATA_PATH=$STEAM/steamapps/compatdata/730
-export STEAM_COMPAT_CLIENT_INSTALL_PATH=$STEAM
+# Run CS2 resourcecompiler under Proton. Usage: rc.sh <args...>; give input files as "$(winpath file)".
+. "$(dirname "$0")/cs2env.sh"
 cd "$C/game/bin/win64"
-"$STEAM/steamapps/common/Proton - Experimental/proton" run "$C/game/bin/win64/resourcecompiler.exe" "$@"
+"$PROTON/proton" run "$C/game/bin/win64/resourcecompiler.exe" "$@"

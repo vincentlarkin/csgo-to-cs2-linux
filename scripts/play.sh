@@ -3,10 +3,7 @@
 # Usage: play.sh <addon> <map> [casual|competitive|deathmatch|custom] [extra cs2 args...]
 # The map is loaded from a generated cfg because Proton quotes "+map x nomapvalidation=true",
 # which the map command then rejects as malformed options.
-STEAM=${STEAM:-$HOME/.local/share/Steam}
-C="$STEAM/steamapps/common/Counter-Strike Global Offensive"
-export STEAM_COMPAT_DATA_PATH=$STEAM/steamapps/compatdata/730
-export STEAM_COMPAT_CLIENT_INSTALL_PATH=$STEAM
+. "$(dirname "$0")/cs2env.sh"
 export SteamAppId=730 SteamGameId=730
 # Hammer bakes lighting in-process; without this its denoiser calls CUDA, which Proton lacks, and crashes.
 export OIDN_DEVICE_CUDA=0
@@ -19,4 +16,4 @@ esac
 mkdir -p "$C/game/csgo_addons/$addon/cfg"
 printf 'game_type %s\ngame_mode %s\nmap %s nomapvalidation=true\n' $gt $gm "$map" > "$C/game/csgo_addons/$addon/cfg/load_$map.cfg"
 cd "$C/game/bin/win64"
-exec "$STEAM/steamapps/common/Proton - Experimental/proton" run "$C/game/bin/win64/cs2.exe" -steam -retail -tools -vulkan -addon "$addon" -condebug +exec "load_$map" "$@"
+exec "$PROTON/proton" run "$C/game/bin/win64/cs2.exe" -steam -retail -tools -vulkan -addon "$addon" -condebug +exec "load_$map" "$@"
